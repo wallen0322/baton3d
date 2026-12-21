@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>模拟宿主（开发自测用）</title>
+<style>
+  body { margin: 0; font: 13px/1.5 -apple-system, "PingFang SC", sans-serif; background: #f4f4f2; color: #222; display: grid; grid-template-columns: minmax(0, 1fr) 360px; height: 100vh; }
+  .chat { padding: 16px; overflow: auto; }
+  .card { border: 1px solid #ccc; border-radius: 12px; overflow: hidden; background: #151515; max-width: 760px; }
+  .card.fullscreen { position: fixed; inset: 0; max-width: none; border-radius: 0; z-index: 9; }
+  iframe { width: 100%; height: 600px; border: 0; display: block; }
+  .card.fullscreen iframe { height: 100vh !important; }
+  aside { border-left: 1px solid #ccc; padding: 12px; overflow: auto; background: #fff; }
+  h2 { font-size: 13px; margin: 0 0 8px; }
+  pre { white-space: pre-wrap; word-break: break-word; background: #f4f4f2; border-radius: 6px; padding: 8px; margin: 0 0 8px; font-size: 12px; }
+  .tag { display: inline-block; padding: 0 6px; border-radius: 4px; background: #222; color: #fff; font-size: 11px; margin-right: 6px; }
+</style>
+</head>
+<body>
+<!--
+  最小的 MCP Apps 模拟宿主，只用于开发自测，不是规范的完整实现。
+  它把 panel.html 放进沙箱 iframe，回应握手，把面板发来的 tools/call 转给本地服务的 /api/，
+  并把面板发给模型的两类消息（静默同步、替用户发消息）显示在右边。
+-->
+<div class="chat">
+  <p>下面这张卡片就是面板在宿主对话里的样子。</p>
+  <div class="card" id="card"><iframe id="view" sandbox="allow-scripts" title="调节面板"></iframe></div>
+</div>
+<aside>
+  <h2>面板发给模型的内容</h2>
+  <div id="log"></div>
+</aside>
+<script>
+(function () {
+  var view = document.getElementById('view'), card = document.getElementById('card'), log = document.getElementById('log');
+  var mode = 'inline', counts = { tools: 0 };
+  window.__hostLog = [];
+  function note(kind, text) {
+    window.__hostLog.push({ kind: kind, text: text });
+    var pre = document.createElement('pre'), tag = document.createElement('span');
+    tag.className = 'tag'; tag.textContent = kind;
+    pre.appendChild(tag); pre.appendChild(document.createTextNode(text));
+    log.insertBefore(pre, log.firstChild);
+  }
+  function reply(id, result) { view.contentWindow.postMessage({ jsonrpc: '2.0', id: id, result: result }, '*'); }
+  function fail(id, message) { view.contentWindow.postMessage({ jsonrpc: '2.0', id: id, error: { code: -32000, message: message } }, '*'); }
+
+  window.addEventListener('message', function (e) {
+    if (e.source !== view.contentWindow) return;
+    var m = e.data;
+    if (!m || m.jsonrpc !== '2.0' || !m.method) return;
+    if (m.method === 'ui/initialize') {
+      reply(m.id, { protocolVersion: '2026-01-26', hostInfo: { name: 'dev-host', version: '0' }, hostCapabilities: {},
+        hostContext: { theme: 'light', displayMode: mode, availableDisplayModes: ['inline', 'fullscreen'], containerDimensions: { maxHeight: 6000 } } });
+    } else if (m.method === 'tools/call') {
+      counts.tools++;
+      var name = m.params.name, args = m.params.arguments || {};
+      if (name !== 'tuner_api') return fail(m.id, '只允许调用面板自己的工具');
+      fetch('/api/' + args.op, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(args.args || {}) })
+        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+        .then(function (x) {
+          if (x.ok) reply(m.id, { content: [{ type: 'text', text: 'ok' }], structuredContent: x.j, isError: false });
+          else reply(m.id, { content: [{ type: 'text', text: x.j.error }], isError: true });
+        }, function (err) { fail(m.id, String(err)); });
+    } else if (m.method === 'ui/update-model-context') {
+      note('静默同步', ((m.params.content || [])[0] || {}).text || '');
+      reply(m.id, {});
+    } else if (m.method === 'ui/message') {
+      note('替用户发消息', ([].concat(m.params.content)[0] || {}).text || '');
+      reply(m.id, {});
+    } else if (m.method === 'ui/request-display-mode') {
+      mode = m.params.mode;
+      card.classList.toggle('fullscreen', mode === 'fullscreen');
+      reply(m.id, { mode: mode });
+      view.contentWindow.postMessage({ jsonrpc: '2.0', method: 'ui/notifications/host-context-changed', params: { displayMode: mode } }, '*');
+    } else if (m.method === 'ui/notifications/size-changed') {
+      if (mode === 'inline') view.style.height = Math.min(m.params.height, 6000) + 'px';
+    } else if (m.id !== undefined) {
+      fail(m.id, '模拟宿主不支持 ' + m.method);
+    }
+  });
+  // 默认和真实宿主一样用沙箱隔离。地址后加 #open 时放开同源限制，方便用脚本驱动面板做自动化测试。
+  if (location.hash.indexOf('open') >= 0) view.setAttribute('sandbox', 'allow-scripts allow-same-origin');
+  fetch('/panel.html').then(function (r) { return r.text(); }).then(function (html) { view.srcdoc = html; });
+})();
+</script>
+</body>
+</html>

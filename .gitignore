@@ -1,0 +1,39 @@
+# Build products
+/baton3d
+/baton3d-*
+/bin/
+*.exe
+/*.test
+/coverage.out
+
+# Local credentials, caches and Blender backups
+.env
+.env.*
+!.env.example
+.mcp.json
+.codex/
+.claude/
+.gemini/
+*.pem
+*.key
+*.pfx
+*.p12
+*.log
+*.local.toml
+/.runtime/
+/.local/
+/.gocache/
+/.vscode/
+/.idea/
+*.blend
+*.blend[0-9]*
+*.blend@
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+
+# Scene contracts can contain personal notes, file paths and asset names.
+/scenes/*
+!/scenes/README.md
+/output/

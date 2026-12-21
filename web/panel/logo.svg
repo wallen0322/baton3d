@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="16" y1="8" x2="112" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#191b22"/>
+      <stop offset="100%" stop-color="#0f1014"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="68%" cy="32%" r="54%">
+      <stop offset="0%" stop-color="#f1b55f" stop-opacity="0.26"/>
+      <stop offset="60%" stop-color="#f1b55f" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#f1b55f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="baton" x1="28" y1="98" x2="104" y2="26" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#a86d24"/>
+      <stop offset="28%" stop-color="#e3a148"/>
+      <stop offset="72%" stop-color="#f7c87e"/>
+      <stop offset="100%" stop-color="#fff0cc"/>
+    </linearGradient>
+    <linearGradient id="arc" x1="34" y1="30" x2="106" y2="38" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f1b55f" stop-opacity="0"/>
+      <stop offset="55%" stop-color="#f1b55f" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#fff0cc" stop-opacity="0.95"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Base container -->
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#bg)" stroke="#2b2f3a" stroke-width="2"/>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#glow)"/>
+
+  <!-- Conducting motion arc -->
+  <path d="M 30 48 C 44 24, 76 19, 100 28" stroke="url(#arc)" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- Isometric 3D cube -->
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <!-- Top face -->
+    <polygon points="62,38 92,54 62,70 32,54" fill="#2c303b" stroke="#9aa2b3" stroke-width="2"/>
+    <!-- Left face -->
+    <polygon points="32,54 62,70 62,102 32,86" fill="#1b1e25" stroke="#6f7787" stroke-width="2"/>
+    <!-- Right face -->
+    <polygon points="92,54 62,70 62,102 92,86" fill="#232731" stroke="#858e9f" stroke-width="2"/>
+  </g>
+
+  <!-- Conductor's baton sweeping across the 3D volume -->
+  <g stroke-linecap="round">
+    <!-- Grip shadow -->
+    <line x1="25" y1="101" x2="42" y2="85" stroke="#0b0c10" stroke-width="9" opacity="0.45"/>
+    <!-- Baton shaft -->
+    <line x1="27" y1="98" x2="101" y2="28" stroke="url(#baton)" stroke-width="4.2"/>
+    <!-- Cork/wood handle -->
+    <line x1="25" y1="100" x2="41" y2="85" stroke="#c88633" stroke-width="7.5"/>
+    <line x1="27" y1="98" x2="39" y2="87" stroke="#f1b55f" stroke-width="2.4" opacity="0.7"/>
+  </g>
+
+  <!-- Luminous baton tip sparkle -->
+  <circle cx="101" cy="28" r="4" fill="#fff2d1"/>
+  <circle cx="101" cy="28" r="8" fill="#f1b55f" opacity="0.28"/>
+</svg>

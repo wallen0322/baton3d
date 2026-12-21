@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baton3D · 三维指挥棒</title>
+<style>
+<!--PANEL_CSS-->
+</style>
+</head>
+<body>
+<header id="topbar">
+  <h1 id="title">Baton3D</h1>
+  <select id="scene-pick" class="small" hidden aria-label="场景"></select>
+  <span class="dim grow" id="worker">正在连接常驻的 Blender…</span>
+  <button type="button" class="small ghost" id="fullscreen" hidden>放大面板</button>
+</header>
+<div class="warn" id="warn" hidden></div>
+<div class="info" id="info" hidden></div>
+
+<section id="workspace" hidden>
+  <div class="welcome">
+    <div class="brand"><!--LOGO-->Baton3D</div>
+    <h2>等待第一个场景</h2>
+    <p>回到 AI 对话，描述你想做的画面。场景准备好后，打开对话里的预览链接，或在这里重新加载。</p>
+    <details>
+      <summary>已有 Blender 工程</summary>
+      <p>把工程和 <code>panel.json</code> 放进同一个场景文件夹。具体格式见工作目录里的 <code>scenes/README.md</code>。</p>
+      <code id="scene-dir"></code>
+    </details>
+    <button class="primary" id="reload-scenes" type="button">重新加载场景</button>
+    <span role="status" class="dim" id="empty-status"></span>
+  </div>
+</section>
+<main id="tuner">
+  <section>
+    <div class="stage" id="stage" data-busy="渲染中…">
+      <img id="img-main" alt="当前预览" draggable="false">
+      <img id="img-first" class="first" alt="最初的成品" draggable="false">
+      <canvas id="gl"></canvas>
+      <div class="pins" id="pins"></div>
+      <div class="gizmo" id="gizmo"></div>
+      <div class="badge" id="badge">启动中</div>
+      <div class="badge stale">参数已改，点“渲染”更新</div>
+      <div class="zoom-mark" id="zoom-mark" hidden></div>
+      <div class="zoom" id="zoom" hidden>
+        <img id="img-zoom" alt="局部细节，原尺寸">
+        <div class="cap"><span>局部细节（原尺寸）</span><button type="button" id="zoom-close" aria-label="关闭">✕</button></div>
+      </div>
+      <canvas class="map" id="map" hidden aria-label="从上往下看的镜头路线"></canvas>
+      <video id="clip" hidden controls loop playsinline muted></video>
+      <div class="hud" id="hud"></div>
+      <div class="player" id="player" hidden>
+        <button type="button" id="play" title="把所有的段从头到尾连着播一遍" aria-label="播放全程">▶</button>
+        <div class="track">
+          <div class="ticks" id="ticks"></div>
+          <input type="range" id="scrub" min="0" max="1000" step="1" aria-label="运镜进度，拖动看镜头走到哪">
+        </div>
+        <span id="clock"></span>
+      </div>
+    </div>
+    <div class="bar">
+      <button type="button" class="primary" id="render" disabled>渲染</button>
+      <select id="quality" aria-label="预览清晰度" title="预览出多大的图。越大越清楚，也越慢"></select>
+      <span class="seg" role="group" aria-label="画面显示什么">
+        <button type="button" id="mode-photo" class="on">成品预览</button>
+        <button type="button" id="mode-box">白模摆位</button>
+      </span>
+      <span class="ends">
+        <button type="button" class="ghost out" id="out" title="面板里看得到的改动，不经过 AI，直接按成品规格出图或出视频"><span class="long">直接</span>出成品</button>
+        <button type="button" class="done" id="done" title="把调整交给 AI，让它整体优化、加东西，再出一版">调好了，按这个改</button>
+      </span>
+    </div>
+    <div class="customline" id="custom" hidden>
+      <span class="dim">自定义清晰度</span>
+      <label>高 <input type="number" id="q-height" min="240" max="2160" step="10" aria-label="自定义高度（像素）" title="画面高度，像素"></label>
+      <label>采样 <input type="number" id="q-samples" min="4" max="512" step="1" aria-label="自定义采样数" title="采样数：越高噪点越少，越慢"></label>
+    </div>
+    <div class="sent" id="sent" role="status" hidden></div>
+    <div class="history">
+      <div class="strip" id="strip" aria-label="出过的图，点一下回到那一版"></div>
+      <button type="button" class="ghost small" id="hold" title="按住不放，看最初的成品，松开回来">按住对比</button>
+      <div class="sub">
+        <span id="timing"></span>
+        <label><input type="checkbox" id="auto"> 调完自动渲染</label>
+        <button type="button" class="link" id="reset">全部恢复</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="params">
+    <nav class="cats" id="tabs" aria-label="调哪一类"></nav>
+    <div class="subtabs" id="subtabs" role="group" aria-label="这一类里的哪一组" hidden></div>
+    <div class="pane" id="pane"></div>
+  </section>
+</main>
+
+<!--THREE-->
+<!--CODEX-->
+<script>
+<!--PANEL_JS-->
+</script>
+</body>
+</html>

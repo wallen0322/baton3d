@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Baton3D · 初版预览</title>
+<style>
+:root{color-scheme:dark;--paper:#111215;--line:#303239;--muted:#a0a4ae;--warm:#f1b55f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:#f1f2f4;font:14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif}
+main{width:min(1090px,calc(100% - 40px),max(620px,calc((100dvh - 225px) * 1.77778)));margin:auto;padding:clamp(18px,4vh,42px) 0 20px}
+header,footer,.actions,.cluster,.write{display:flex;gap:10px;align-items:center}
+header,footer{justify-content:space-between}
+h1{margin:0;font-size:clamp(16px,2vw,20px);letter-spacing:.025em;font-weight:600}
+header{margin-bottom:16px}
+figure{margin:0;position:relative;background:#1b1c20;aspect-ratio:16/9;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px #ffffff15}
+figure img{width:100%;height:100%;object-fit:contain;display:block}
+#load{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--muted);padding:20px}
+.actions{margin:18px 0 12px;flex-wrap:wrap;justify-content:space-between}
+button,select,textarea{font:inherit;color:inherit;border:1px solid var(--line);background:#202226;border-radius:9px}
+button,select{padding:10px 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;font-weight:500}
+button:hover,select:hover{background:#2b2d33;border-color:#484b53}
+button:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--warm);outline-offset:3px}
+button:disabled,select:disabled{opacity:.5;cursor:default}
+.primary{background:var(--warm);border-color:transparent;color:#221709;font-weight:600}
+.primary:hover{background:#fac577}
+select{background:transparent;padding:10px 9px;color:#ddd}
+option{background:#212329}
+svg{width:17px;height:17px;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.7;fill:none}
+.small,footer{font-size:12.5px;color:var(--muted)}
+.small{border:0;background:none;padding:4px 0 4px 10px}
+.small:hover{color:#fff;background:none}
+#feedback{border-top:1px solid var(--line);margin:15px 0 12px;padding-top:16px}
+textarea{display:block;width:100%;min-height:76px;padding:10px 13px;resize:vertical;margin:7px 0 10px;background:#191b1f}
+.write{justify-content:flex-end}
+#message{overflow-wrap:anywhere;color:#a3dfbb;margin-top:8px;white-space:pre-wrap;user-select:text}
+#message.error{color:#ffb48e}
+#connection.connected{color:#92d7a6}
+[hidden]{display:none!important}
+@media(max-width:760px){
+ main{width:calc(100% - 28px)}
+ .actions,.cluster{width:100%;gap:8px}
+ .cluster button{flex:1}
+ header{align-items:flex-start;gap:6px}
+ .cluster button{padding:11px 6px}
+}
+@media(max-width:410px){button svg{display:none}header{flex-wrap:wrap}h1{width:100%}}
+</style>
+</head>
+<body>
+<main>
+  <header><h1 id="name">场景预览</h1><span id="connection" class="small" role="status">正在连接…</span></header>
+  <figure><span id="load">正在读取初版…</span><img id="picture" alt="场景完整预览" hidden></figure>
+  <div class="actions" id="choices" hidden>
+    <div class="cluster">
+      <button type="button" id="approve" class="primary"><svg viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></svg>满意，直接出成品</button>
+      <select id="resolution" aria-label="成品分辨率"><option value="1080">1080p</option><option value="2160">4K</option></select>
+    </div>
+    <div class="cluster">
+      <button type="button" id="tune"><svg viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg>我自己调调</button>
+      <button type="button" id="revise" aria-expanded="false" aria-controls="feedback"><svg viewBox="0 0 24 24"><path d="M4 4h16v13H9l-5 4V4ZM8 9h8M8 13h5"/></svg>让 AI 再改改</button>
+    </div>
+  </div>
+  <form id="feedback" hidden>
+    <label for="direction">想改哪里？</label>
+    <textarea id="direction" placeholder="比如，保留现在的光影，让材质更细腻一点。" required maxlength="4000"></textarea>
+    <div class="write"><button type="button" id="back">返回</button><button class="primary">交给 Codex</button></div>
+  </form>
+  <footer><span id="spec"></span><button type="button" id="cancel" class="small" hidden>结束本轮</button></footer>
+  <div id="message" role="status"></div>
+</main>
+<!--CODEX-->
+</body>
+</html>

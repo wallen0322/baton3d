@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.blend binary
+*.jpg binary
+*.png binary
+*.webp binary
+*.mp4 binary
+web/vendor/* linguist-vendored
